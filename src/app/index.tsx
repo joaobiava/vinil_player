@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { router } from "expo-router";
+import { router, Link, usePathname } from "expo-router";
 import { Image } from "expo-image";
 import {
   View,
@@ -17,7 +17,7 @@ import { API } from "../services/ytmusic-api";
 import { colors } from "../styles/theme";
 import { styles } from "../styles/index.style"
 
-export default function Busca() {
+export default function SearchScreen() {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -83,17 +83,26 @@ export default function Busca() {
         refreshing={loading}
         renderItem={({ item }) => (
           <Pressable
-            onPress={() => console.log("fui clicado", item.title)}
+            onPress={() => router.push({
+              pathname: "/watch/[id]",
+              params: {
+                id: item.id,
+                title: item.title,
+                artists: item.artists,
+                cover: item.cover,
+              }}
+              
+            )}
             style={({pressed}) => [styles.musicCard, pressed && styles.cardPressesd]}
           >
             <Image style={styles.image}
-              source={item.image}
+              source={item.cover}
               contentFit="cover"
               transition={300}>
             </Image>
             <View>
               <Text style={ styles.musicTitle }>{item.title}</Text>
-              <Text style={{ color: colors.texto}}>{item.artists?.join(", ")}</Text>
+              <Text style={{ color: colors.textoSuave}}>{item.artists?.join(", ")} • {item.duration}</Text>
             </View>
           </Pressable>
         )}

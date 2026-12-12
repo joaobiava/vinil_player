@@ -3,7 +3,8 @@ import { colors, size } from "./theme"
 
 export const styles = StyleSheet.create({
     title: {
-        color: colors.texto,
+        textAlign: "center",
+        color: colors.destaque,
         fontSize: 38,
         fontWeight: "600",
 
@@ -50,7 +51,7 @@ export const styles = StyleSheet.create({
         borderRadius: 8,
     },
     musicTitle:{
-        color: colors.textoSuave,
+        color: colors.texto,
         fontSize: 18,
         fontWeight: "600",
     },

@@ -8,6 +8,15 @@ app.use(cors());
 // Crie a instância uma vez só e reutilize
 const yt = await Innertube.create();
 
+function bestCover(m: any, size = 544): string | undefined{
+  const list: any[] = m.thumbnail?.contents ??  [];
+  if (list.length === 0) return undefined;
+
+  const widder = list.reduce((a, b) => ((b.width ?? 0) > (a.width ?? 0) ? b : a));
+
+  return widder.url?.replace(/=w\d+-h\d+/, `=w${size}-h${size}`)
+}
+
 app.get("/search", async (req, res) => {
   try {
     const q = String(req.query.q ?? "");
@@ -19,7 +28,7 @@ app.get("/search", async (req, res) => {
             id: m.id,
             title: m.title,
             artists: m.artists?.map((a: any) => a.name),
-            image: m.thumbnail.contents[0].url ?? undefined,
+            cover: bestCover(m),
             duration: m.duration?.text,
         };
     });
