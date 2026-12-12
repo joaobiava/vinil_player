@@ -1,98 +1,104 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from "react";
+import { router } from "expo-router";
+import { Image } from "expo-image";
+import {
+  View,
+  TextInput,
+  FlatList,
+  Text,
+  Pressable,
+  Keyboard,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons"
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { API } from "../services/ytmusic-api";
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
+import { colors } from "../styles/theme";
+import { styles } from "../styles/index.style"
+
+export default function Busca() {
+  const [text, setText] = useState("");
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [musics, setMusics] = useState<any[]>([])
+
+  async function search() {
+    const term = text.trim();
+    if (!term) return;
+
+    Keyboard.dismiss();
+    setLoading(true);
+    setError(null);
+
+    try{
+      const url = `${API}/search?q=${encodeURIComponent(term)}`;
+      const response = await fetch(url);
+      const data = await response.json();
+
+      setMusics(data)
+    } catch(e) {
+      console.error(e);
+      setMusics([]);
+      setError("Não foi possível buscar esta música. verifique o servidor");
+    } finally{
+      setLoading(false);
+    }
   }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
+
+  async function clearSearch(){
+    setText("");
   }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <SafeAreaView>
+      <Text style={styles.title}>VinilPlayer</Text>
+
+      <View style={styles.inputWrapper}>
+        <Ionicons name="search" size={20} color={colors.textoSuave}/>
+
+        <TextInput
+          style={styles.input}
+          placeholder="Busque por uma música, artista ou álbum"
+          placeholderTextColor={colors.textoSuave}
+          value={text}
+          onChangeText={setText}
+          onSubmitEditing={search}
+          returnKeyType="search"
+        />
+        <Pressable
+          style={styles.clearButton}
+          onPress={clearSearch}
+        >
+          <Ionicons name="close-circle-outline" size={20} color={colors.textoSuave}/>
+        </Pressable>
+        
+      </View>
+
+      {error && <Text style={styles.error}>{error}</Text>}
+
+      <FlatList
+        data={musics}
+        keyExtractor={(item) => item.id}
+        refreshing={loading}
+        renderItem={({ item }) => (
+          <Pressable
+            onPress={() => console.log("fui clicado", item.title)}
+            style={({pressed}) => [styles.musicCard, pressed && styles.cardPressesd]}
+          >
+            <Image style={styles.image}
+              source={item.image}
+              contentFit="cover"
+              transition={300}>
+            </Image>
+            <View>
+              <Text style={ styles.musicTitle }>{item.title}</Text>
+              <Text style={{ color: colors.texto}}>{item.artists?.join(", ")}</Text>
+            </View>
+          </Pressable>
+        )}
+      />
+
+    </SafeAreaView>
   );
 }
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});
