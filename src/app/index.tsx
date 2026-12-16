@@ -14,6 +14,8 @@ import { Ionicons } from "@expo/vector-icons"
 
 import { API } from "../services/ytmusic-api";
 
+import { EmptyList } from "@/components/EmptyList";
+
 import { colors } from "../styles/theme";
 import { styles } from "../styles/index.style"
 
@@ -22,6 +24,7 @@ export default function SearchScreen() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [musics, setMusics] = useState<any[]>([])
+  const [searched, setSeached] = useState(false)
 
   async function search() {
     const term = text.trim();
@@ -36,7 +39,8 @@ export default function SearchScreen() {
       const response = await fetch(url);
       const data = await response.json();
 
-      setMusics(data)
+      setMusics(data);
+      setSeached(true);
     } catch(e) {
       console.error(e);
       setMusics([]);
@@ -48,6 +52,9 @@ export default function SearchScreen() {
 
   async function clearSearch(){
     setText("");
+    setMusics([]);
+    setSeached(false);
+    setError(null);
   }
 
   return (
@@ -80,6 +87,8 @@ export default function SearchScreen() {
       <FlatList
         data={musics}
         keyExtractor={(item) => item.id}
+        ListEmptyComponent={<EmptyList loading={loading} error={error} searched={searched}/>}
+        contentContainerStyle={{ flexGrow: 1 }}
         refreshing={loading}
         renderItem={({ item }) => (
           <Pressable

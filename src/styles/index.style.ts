@@ -26,11 +26,11 @@ export const styles = StyleSheet.create({
         borderColor: colors.textoSuave,
         marginTop: 10,
     },
-    cardPressesd:{
+    cardPressesd: {
         opacity: 0.85,
         transform: [{ scale: 0.99 }],
     },
-    inputWrapper:{
+    inputWrapper: {
         flexDirection: "row",
         alignSelf: "center",
         alignItems: "center",
@@ -45,19 +45,30 @@ export const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-    capa:{
+    capa: {
         width: 60,
         height: 60,
         borderRadius: 8,
     },
-    musicTitle:{
+    musicTitle: {
         color: colors.texto,
         fontSize: 18,
         fontWeight: "600",
     },
-    image:{
-        width: 60, 
+    image: {
+        width: 60,
         height: 60,
         marginRight: 12,
+    },
+    empty: {
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 12,
+    },
+    text: {
+        color: colors.textoSuave,
+        fontSize: 15,
+        textAlign: "center",
     },
 })
