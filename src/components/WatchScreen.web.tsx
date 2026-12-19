@@ -1,9 +1,9 @@
-import { Pressable, useWindowDimensions, ScrollView, Text, View } from "react-native";
+import { useWatchPlayer } from "@/hooks/useWatchPlayer";
 import { colors } from "@/styles/theme";
 import { Ionicons } from "@expo/vector-icons";
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import Player from "./Player";
-import { useWatchPlayer } from "@/hooks/useWatchPlayer";
-import Record from "./Record";
+import Record from "./Vinyl";
 
 export function WatchScreen(){
     const { id, title, artists, cover, playing, started, changeState, toggle } = useWatchPlayer();

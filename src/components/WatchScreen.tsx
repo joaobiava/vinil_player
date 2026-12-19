@@ -1,10 +1,10 @@
-import { View, Text, useWindowDimensions, Pressable, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
-import Player from "./Player";
-import { useWatchPlayer } from "../hooks/useWatchPlayer";
 import { colors } from "@/styles/theme";
-import Record from "./Record";
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useWatchPlayer } from "../hooks/useWatchPlayer";
+import Player from "./Player";
+import Record from "./Vinyl";
 
 export function WatchScreen() {
   const { id, title, artists, cover, playing, started, changeState, toggle } = useWatchPlayer();
