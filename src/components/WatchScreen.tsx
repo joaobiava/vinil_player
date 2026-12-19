@@ -4,20 +4,20 @@ import { Ionicons } from "@expo/vector-icons";
 import Player from "./Player";
 import { useWatchPlayer } from "../hooks/useWatchPlayer";
 import { colors } from "@/styles/theme";
-import Vinil from "./Vinil";
+import Record from "./Record";
 
 export function WatchScreen() {
   const { id, title, artists, cover, playing, started, changeState, toggle } = useWatchPlayer();
 
   const { width } = useWindowDimensions();
-  const size = Math.min(width - 48 / 1.35, 320);
+  const size = Math.min(width - 128 / 1.35, 200);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#121212" }}>
       <ScrollView
         contentContainerStyle={{ alignItems: "center", padding: 32, paddingBottom: 40 }}
       >
-        <Vinil cover={cover} size={size} />
+        <Record cover={cover} size={size} playing={playing} />
 
         <Text style={{ color: "#fff", fontSize: 22, fontWeight: "800", marginTop: 24, textAlign: "center" }}>
           {title}

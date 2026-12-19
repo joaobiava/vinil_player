@@ -58,7 +58,7 @@ export default function SearchScreen() {
   }
 
   return (
-    <SafeAreaView>
+    <SafeAreaView style={{ flex: 1 }}>
       <Text style={styles.title}>VinilPlayer</Text>
 
       <View style={styles.inputWrapper}>

@@ -1,9 +1,9 @@
-import { Pressable, SafeAreaView, useWindowDimensions, ScrollView, Text, View } from "react-native";
+import { Pressable, useWindowDimensions, ScrollView, Text, View } from "react-native";
 import { colors } from "@/styles/theme";
 import { Ionicons } from "@expo/vector-icons";
 import Player from "./Player";
 import { useWatchPlayer } from "@/hooks/useWatchPlayer";
-import Vinil from "./Vinil";
+import Record from "./Record";
 
 export function WatchScreen(){
     const { id, title, artists, cover, playing, started, changeState, toggle } = useWatchPlayer();
@@ -22,13 +22,13 @@ export function WatchScreen(){
           style={{
             flexDirection: wide ? "row" : "column",
             alignItems: "center",
-            gap: wide ? 64 : 24,
+            gap: wide ? size/2 : 24,
             maxWidth: 1100,
             width: "100%",
             justifyContent: "center",
           }}
         >
-          <Vinil cover={cover} size={size} />
+          <Record cover={cover} size={size} playing={playing} />
 
           <View style={{ alignItems: wide ? "flex-start" : "center", flex: wide ? 1 : undefined, maxWidth: 480, width: "100%" }}>
             <Text style={{ color: "#fff", fontSize: wide ? 36 : 24, fontWeight: "800", textAlign: wide ? "left" : "center" }}>
