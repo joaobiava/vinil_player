@@ -1,8 +1,8 @@
-import { View, StyleSheet, } from "react-native";
+import { View, StyleSheet, ViewStyle, } from "react-native";
 import { Image } from "expo-image";
-import { Animated, Easing, } from "react-native";
 import { useRef, useEffect } from "react";
 import { styles } from "@/styles/vinyl"
+import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 
 type Props = {
     cover?: string;
@@ -11,8 +11,8 @@ type Props = {
 };
 
 export default function Record({ cover, size, playing = false}: Props) {
-    const slide = useRef(new Animated.Value(0)).current;
-    const spinAnimation = useRef(new Animated.Value(0)).current;
+    const slide = useSharedValue(0);
+    const rotation = useSharedValue(0);
     const currentRotation = useRef(0); 
 
     const offset = size / 3;
@@ -21,40 +21,39 @@ export default function Record({ cover, size, playing = false}: Props) {
 
     {/** efeito de sair da capa do album */}
     useEffect(() => {
-        Animated.timing(slide, {
-            toValue: playing ? 1 : 0,
+        slide.value = withTiming(playing ?  size / 2 : 0, {
             duration: 500,
             easing: Easing.inOut(Easing.cubic),
-            useNativeDriver: true,
-        }).start();
+        });
+    }, [playing, size, slide]); 
+
+    {/** efeito de vinil rodando */}
+    useEffect(() => {
 
         if(playing){
-        spinAnimation.setValue(currentRotation.current % 1);
+            rotation.value = rotation.value % 360;
+            
+            rotation.value = withRepeat(
+                withTiming(rotation.value + 360, {
+                    duration: 10000,
+                    easing: Easing.linear,
+                }),
+                -1,
+                false,
+            );
+        } else {
+            cancelAnimation(rotation)
+        }
+    }, [playing, rotation]);
 
-        Animated.loop(
-            Animated.timing(spinAnimation, {
-                toValue: (currentRotation.current % 1) + 1,
-                duration: 10000,
-                easing: Easing.linear,
-                useNativeDriver: true,
-            })
-        ).start()
-    } else {
-        spinAnimation.stopAnimation((value) => {
-            currentRotation.current = value;
-        });
-    }
-    }, [playing, slide, spinAnimation]); 
-
-    const translateX = slide.interpolate({
-        inputRange: [0, 1],
-        outputRange: [0, size / 2],
+    const discAnimationStyle = useAnimatedStyle((): ViewStyle => {
+        return {
+            transform: [
+                {translateX: slide.value},
+                {rotate: `${rotation.value}deg`}
+            ]
+        }
     });
-
-    const rotate = spinAnimation.interpolate({
-        inputRange: [0, 1],
-        outputRange: ['0deg', '360deg']
-    })
 
 
     return (
@@ -69,8 +68,8 @@ export default function Record({ cover, size, playing = false}: Props) {
                         borderRadius: disc / 2,
                         left: (size - disc) / 2,
                         top: (size - disc) / 2,
-                        transform: [{translateX}, {rotate}],
-                    }
+                    },
+                    discAnimationStyle
                 ]}
             >
 
