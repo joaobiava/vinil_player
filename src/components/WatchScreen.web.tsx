@@ -1,18 +1,24 @@
-import { useWatchPlayer } from "@/hooks/useWatchPlayer";
 import { colors } from "@/styles/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
-import Player from "./Player";
+import { useLocalSearchParams } from "expo-router";
+import { useSpotifyPlayer } from "@/hooks/useSpotifyPlayer";
 import Record from "./Vinyl";
 
-export function WatchScreen(){
-    const { id, title, artists, cover, playing, started, changeState, toggle } = useWatchPlayer();
+export function WatchScreen() {
+  const { uri, title, artists, cover } = useLocalSearchParams<{
+    uri: string;
+    title: string;
+    artists: string;
+    cover: string;
+  }>();
+  const { isPlaying: playing, toggle, error } = useSpotifyPlayer(uri);
 
-    const { width } = useWindowDimensions();
-    const wide = width >= 900;
-    const size = wide ? Math.min(width * 0.35, 420) : Math.min(width - 48, 320);
+  const { width } = useWindowDimensions();
+  const wide = width >= 900;
+  const size = wide ? Math.min(width * 0.35, 420) : Math.min(width - 48, 320);
 
-    return (
+  return (
     <View style={{ flex: 1, backgroundColor: "#121212" }}>
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", padding: 32 }}
@@ -22,7 +28,7 @@ export function WatchScreen(){
           style={{
             flexDirection: wide ? "row" : "column",
             alignItems: "center",
-            gap: wide ? size/2 : 24,
+            gap: wide ? size / 2 : 24,
             maxWidth: 1100,
             width: "100%",
             justifyContent: "center",
@@ -54,9 +60,8 @@ export function WatchScreen(){
               <Ionicons name={playing ? "pause" : "play"} size={26} color="#1a1a1a" />
             </Pressable>
 
-            <View style={{ width: "100%", marginTop: 24 }}>
-              <Player videoId={String(id)} tocando={playing} onMudarEstado={changeState} />
-            </View>
+            {error && <Text style={{ color: "#8a8a8a", marginTop: 16 }}>{error}</Text>}
+
           </View>
         </View>
       </ScrollView>

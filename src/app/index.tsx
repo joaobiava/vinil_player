@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons"
 
-import { API } from "../services/ytmusic-api";
+import { searchTracks, type Track } from "../services/spotify";
 
 import { EmptyList } from "@/components/EmptyList";
 
@@ -23,7 +23,7 @@ export default function SearchScreen() {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [musics, setMusics] = useState<any[]>([])
+  const [musics, setMusics] = useState<Track[]>([])
   const [searched, setSeached] = useState(false)
 
   async function search() {
@@ -35,16 +35,12 @@ export default function SearchScreen() {
     setError(null);
 
     try{
-      const url = `${API}/search?q=${encodeURIComponent(term)}`;
-      const response = await fetch(url);
-      const data = await response.json();
-
-      setMusics(data);
+      setMusics(await searchTracks(term));
       setSeached(true);
     } catch(e) {
       console.error(e);
       setMusics([]);
-      setError("Não foi possível buscar esta música. verifique o servidor");
+      setError(e instanceof Error ? e.message : "Não foi possível buscar esta música");
     } finally{
       setLoading(false);
     }
@@ -97,7 +93,8 @@ export default function SearchScreen() {
               params: {
                 id: item.id,
                 title: item.title,
-                artists: item.artists,
+                artists: item.artists.join(", "),
+                uri: item.uri,
                 cover: item.cover,
               }}
               
